@@ -10,9 +10,6 @@
 #include <signal.h>
 #include <sys/wait.h>
 
-#define BUILTIN 1
-#define EXTERNAL 2
-#define NO_COMMAND 3
 
 #define ANSI_COLOR_RED "\x1b[31m"
 #define ANSI_COLOR_GREEN "\x1b[32m"
@@ -21,8 +18,10 @@
 #define ANSI_COLOR_MAGENTA "\x1b[35m"
 #define ANSI_COLOR_CYAN "\x1b[36m"
 #define ANSI_COLOR_RESET "\x1b[0m"
+
 #define BUILTIN_CMD 1;
 #define EXTERNAL_CMD 2;
+#define NO_CMD 3;
 
 
 void Scan_Input(char *prompt, char *input_str); // All Calls will be invoked from this Function
