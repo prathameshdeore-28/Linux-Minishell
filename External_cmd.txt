@@ -32,7 +32,6 @@ dmesg
 dnsdomainname
 domainname
 dumpkeys
-echo
 ed
 egrep
 false
@@ -103,7 +102,6 @@ ping6
 plymouth
 plymouth-upstart-bridge
 ps
-pwd
 rbash
 readlink
 red

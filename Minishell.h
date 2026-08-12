@@ -19,9 +19,9 @@
 #define ANSI_COLOR_CYAN "\x1b[36m"
 #define ANSI_COLOR_RESET "\x1b[0m"
 
-#define BUILTIN_CMD 1;
-#define EXTERNAL_CMD 2;
-#define NO_CMD 3;
+#define BUILTIN_CMD 1
+#define EXTERNAL_CMD 2
+#define NO_CMD 3
 
 
 void Scan_Input(char *prompt, char *input_str); // All Calls will be invoked from this Function
@@ -30,10 +30,12 @@ void Extract_External_cmd(); // External cmds will be read and stored into array
 
 void Execute_External_cmd(); // external cmd execution
 
-void Execute_Internal_cmd(); // Internal cmd execution fun
+void Execute_Internal_cmd(char* user_ip); // Internal cmd execution fun
 
 void copy_change(char *prompt, char *input_str);
 
 char* Get_cmd(char *input_str); // main cmd will be extracted by this fun
 
 int ChkCmdType(char *cmd); // classify wether external or internal cmd
+
+char* chk_Prompt_change_Input(char* user_ip);
