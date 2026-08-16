@@ -28,7 +28,7 @@ void Scan_Input(char *prompt, char *input_str); // All Calls will be invoked fro
 
 void Extract_External_cmd(); // External cmds will be read and stored into array by this fun
 
-void Execute_External_cmd(); // external cmd execution
+void Execute_External_cmd(char* User_input); // external cmd execution
 
 void Execute_Internal_cmd(char* user_ip); // Internal cmd execution fun
 
@@ -39,3 +39,5 @@ char* Get_cmd(char *input_str); // main cmd will be extracted by this fun
 int ChkCmdType(char *cmd); // classify wether external or internal cmd
 
 char* chk_Prompt_change_Input(char* user_ip);
+
+void N_PIPE(char* argv[], int* cmdPos, int instructions);
