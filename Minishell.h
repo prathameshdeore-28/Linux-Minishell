@@ -43,3 +43,5 @@ char* chk_Prompt_change_Input(char* user_ip);
 void N_PIPE(char* argv[], int* cmdPos, int instructions);
 
 void Start_shell();
+
+void Signal_Handling(int signum);

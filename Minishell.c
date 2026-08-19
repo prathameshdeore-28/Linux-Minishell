@@ -10,15 +10,38 @@ extern char User_Input[100];
 extern char prompt[];
 char *Argv_Userinput[50];
 
+int pid;
+int status;
+
+void Signal_Handling(int signum)
+{
+    if(signum == SIGINT)
+    {
+        if(pid == 0)
+        {
+           
+            printf("\n%s_$", prompt);
+            fflush(stdout);
+           
+        }
+       
+    }
+    
+}
+
 void Scan_Input(char *prompt, char *input_str)
 {
     Extract_External_cmd();
     char *temp = NULL;
     int cmd_type;
+    signal(SIGINT, Signal_Handling);
 
     while (1)
     {
+
+        
         printf("%s_$ ", prompt);
+       // fflush(stdout);
 
         scanf("%[^\n]", User_Input);
         getchar();
@@ -43,17 +66,22 @@ void Scan_Input(char *prompt, char *input_str)
         }
         else if (cmd_type == EXTERNAL_CMD)
         {
-            int pid = fork();
+            pid = fork();
 
             if (pid == 0)
             {
                 // external cmd execute
+                signal(SIGINT, SIG_DFL); //MAKE ALL SIGNAL DEFAULT SO THAT IN CHILD THEY SHOULD EXECUTE AS DEF
+                signal(SIGTSTP, SIG_DFL);
+
                 Execute_External_cmd(input_str); // Create a Child Process and execute the cmd there
                 // this will not affect the main process execution
             }
             else if (pid > 0)
             {
                 // Parent Process
+                // waitpid(-1, &status, WNOHANG);
+                 pid = 0;
                 wait(NULL);
             }
         }
@@ -61,6 +89,8 @@ void Scan_Input(char *prompt, char *input_str)
         {
             printf("cmd not found\n");
         }
+
+        printf("Reached Here Testpoint 1\n");
 
         memset(User_Input, 0, 100);
     }
@@ -293,7 +323,7 @@ void N_PIPE(char *argv[], int *cmdPos, int instructions)
                 close(fd[0]);
             }
 
-             wait(NULL);
+             //wait(NULL);
         }
         else if (ret == 0)
         {
