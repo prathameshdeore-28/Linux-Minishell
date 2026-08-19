@@ -13,21 +13,7 @@ char *Argv_Userinput[50];
 int pid;
 int status;
 
-void Signal_Handling(int signum)
-{
-    if(signum == SIGINT)
-    {
-        if(pid == 0)
-        {
-           
-            printf("\n%s_$", prompt);
-            fflush(stdout);
-           
-        }
-       
-    }
-    
-}
+
 
 void Scan_Input(char *prompt, char *input_str)
 {
@@ -76,13 +62,17 @@ void Scan_Input(char *prompt, char *input_str)
 
                 Execute_External_cmd(input_str); // Create a Child Process and execute the cmd there
                 // this will not affect the main process execution
+
+                exit(0);   //Very Very imp bc, chk point
+                
             }
             else if (pid > 0)
             {
                 // Parent Process
-                // waitpid(-1, &status, WNOHANG);
-                 pid = 0;
-                wait(NULL);
+               waitpid(pid, &status, 0);
+               
+                //wait(NULL);
+                pid = 0;
             }
         }
         else
@@ -114,49 +104,7 @@ char *chk_Prompt_change_Input(char *user_str)
     return NULL;
 }
 
-void Extract_External_cmd()
-{
-    int fd = open("External_cmd.txt", O_RDONLY);
 
-    if (fd == -1)
-    {
-        printf("File Not Found\n");
-    }
-
-    char ch;
-    int local_array_index = 0;
-    int externalcmd_index = 0;
-    int string_len = 0;
-    char str_temp[50];
-    char *temp = NULL;
-
-    while (read(fd, &ch, 1) == 1)
-    {
-        if (ch != '\n' && ch != '\r')
-            str_temp[local_array_index++] = ch;
-
-        else if (ch == '\n')
-        {
-            str_temp[local_array_index] = '\0';
-
-            string_len = strlen(str_temp);
-
-            temp = (char *)malloc(string_len + 1);
-
-            strcpy(temp, str_temp);
-
-            External_cmds[externalcmd_index] = temp;
-
-            // printf("%s\n", External_cmds[externalcmd_index]);
-
-            externalcmd_index++;
-
-            local_array_index = 0;
-        }
-    }
-
-    // printf("%d\n", ChkCmdType("zcmp"));
-}
 
 void Execute_External_cmd(char *User_str)
 {
@@ -202,17 +150,6 @@ void Execute_External_cmd(char *User_str)
     cmds[index++] = temp;
     cmds[index] = NULL;
 
-    //    i = 0;
-    //    l = 0;
-
-    //    while (i <= cmdPos[k - 1])
-    //    {
-    //        if(cmds[i] !=  NULL)
-    //        printf("%s ", cmds[i]);
-
-    //        i++;
-    //    }
-
     if (instruction_cnt > 1)
     {
         // NPIPE LOGIC
@@ -250,106 +187,3 @@ void Execute_Internal_cmd(char *user_ip)
     }
 }
 
-char *Get_cmd(char *input_str)
-{
-    char temp[100];
-
-    int i = 0;
-
-    while (i < 99 && input_str[i] != '\0' && input_str[i] != ' ')
-    {
-        temp[i] = input_str[i];
-        i++;
-    }
-
-    temp[i] = '\0';
-
-    char *str = (char *)malloc(i + 1);
-    strcpy(str, temp);
-
-    return str;
-}
-
-int ChkCmdType(char *cmd)
-{
-
-    for (int i = 0; i < 149; i++)
-    {
-        if (strcmp(cmd, External_cmds[i]) == 0)
-        {
-            // printf("this is External\n");
-            return EXTERNAL_CMD;
-        }
-    }
-
-    for (int i = 0; i < 4; i++)
-    {
-
-        if (strcmp(cmd, internal_cmd[i]) == 0)
-        {
-            // printf("this is Internal\n");
-            return BUILTIN_CMD;
-        }
-    }
-
-    return NO_CMD;
-}
-
-void N_PIPE(char *argv[], int *cmdPos, int instructions)
-{
-    int track_cmd = 0;
-    int fd[2];
-    int ret;
-
-    int stdin_bk = dup(0);
-    int stdout_bk = dup(1);
-
-    for (int i = 0; i < instructions; i++)
-    {
-        if (i != instructions - 1)
-            pipe(fd);
-
-        ret = fork();
-
-        if (ret > 0)
-        {
-            // Parent Execution
-            if (i != instructions - 1)
-            {
-                track_cmd++;
-                close(0);
-                close(fd[1]);
-                dup(fd[0]);
-                close(fd[0]);
-            }
-
-             //wait(NULL);
-        }
-        else if (ret == 0)
-        {
-            // child Execution
-            if (i != instructions - 1)
-            {
-                close(fd[0]);
-                close(1);
-                dup(fd[1]);
-                close(fd[1]);
-            }
-
-            execvp(argv[cmdPos[track_cmd]], argv + cmdPos[track_cmd]);
-        }
-    }
-
-    close(0);
-    close(1);
-    dup(stdin_bk);
-    dup(stdout_bk);
-}
-
-void Start_shell()
-{
-    printf("************************************************************************\n");
-    printf("\n\n Linux cmd Minishell \n\n");
-    printf("************************************************************************\n");
-
-}
