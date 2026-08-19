@@ -37,6 +37,7 @@ void Scan_Input(char *prompt, char *input_str)
 
         if (cmd_type == BUILTIN_CMD)
         {
+            printf("Shell Builtin cmd\n");
             Execute_Internal_cmd(User_Input);
             // printf("Bultin\n");
         }
@@ -292,7 +293,7 @@ void N_PIPE(char *argv[], int *cmdPos, int instructions)
                 close(fd[0]);
             }
 
-            wait(NULL);
+             wait(NULL);
         }
         else if (ret == 0)
         {
@@ -313,4 +314,12 @@ void N_PIPE(char *argv[], int *cmdPos, int instructions)
     close(1);
     dup(stdin_bk);
     dup(stdout_bk);
+}
+
+void Start_shell()
+{
+    printf("************************************************************************\n");
+    printf("\n\n Linux cmd Minishell \n\n");
+    printf("************************************************************************\n");
+
 }
