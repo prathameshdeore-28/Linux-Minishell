@@ -23,6 +23,14 @@
 #define EXTERNAL_CMD 2
 #define NO_CMD 3
 
+struct node
+{
+    int pid;
+    char cmd[100];
+    struct node* next;
+
+};
+
 
 void Scan_Input(char *prompt, char *input_str); // All Calls will be invoked from this Function
 
@@ -45,3 +53,7 @@ void N_PIPE(char* argv[], int* cmdPos, int instructions);
 void Start_shell();
 
 void Signal_Handling(int signum);
+
+void insert_first(struct node**);
+
+void PrintList(struct node*);

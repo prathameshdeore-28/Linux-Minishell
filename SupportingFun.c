@@ -10,6 +10,8 @@ extern char User_Input[100];
 extern char prompt[];
 extern char *Argv_Userinput[50];
 
+extern struct node* Head;
+
 extern int pid;
 
 void Signal_Handling(int signum)
@@ -24,6 +26,19 @@ void Signal_Handling(int signum)
            
         }
        
+    }
+    else if(signum == SIGTSTP)
+    {
+        if(pid > 0)
+        {
+           // printf("cmd :- %s\n", User_Input);
+            insert_first(&Head);
+        }
+        else
+        {
+            printf("\n%s_$", prompt);
+            fflush(stdout);
+        }
     }
     
 }
@@ -104,7 +119,7 @@ int ChkCmdType(char *cmd)
         }
     }
 
-    for (int i = 0; i < 4; i++)
+    for (int i = 0; i < 7; i++)
     {
 
         if (strcmp(cmd, internal_cmd[i]) == 0)
@@ -178,3 +193,38 @@ void Start_shell()
     printf("************************************************************************\n");
 
 }
+
+void insert_first(struct node** Head)
+{
+   if( (*Head) == NULL)
+   {
+       struct node* newNode = (struct node*) malloc (sizeof(struct node));
+       newNode ->next = NULL;
+       newNode -> pid = pid;
+       strcpy(newNode -> cmd, User_Input);
+
+       (*Head) = newNode; 
+   }
+   else if(*Head != NULL)
+   {
+       struct node* newNode = (struct node*) malloc (sizeof(struct node));
+       newNode ->next = NULL;
+       newNode -> pid = pid;
+       strcpy(newNode -> cmd, User_Input);
+
+       newNode -> next = *Head;
+       *Head = newNode;
+   }
+
+   //PrintList(*Head);
+}
+
+void PrintList(struct node* Head)
+{
+    while(Head != NULL)
+    {
+        printf("%s  => %d\n", Head -> cmd, Head -> pid);
+        Head = Head -> next;
+    }
+}
+

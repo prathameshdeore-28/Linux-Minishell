@@ -13,7 +13,7 @@ char *Argv_Userinput[50];
 int pid;
 int status;
 
-
+struct node *Head = NULL;
 
 void Scan_Input(char *prompt, char *input_str)
 {
@@ -21,13 +21,13 @@ void Scan_Input(char *prompt, char *input_str)
     char *temp = NULL;
     int cmd_type;
     signal(SIGINT, Signal_Handling);
+    signal(SIGTSTP, Signal_Handling);
 
     while (1)
     {
 
-        
         printf("%s_$ ", prompt);
-       // fflush(stdout);
+        // fflush(stdout);
 
         scanf("%[^\n]", User_Input);
         getchar();
@@ -57,21 +57,20 @@ void Scan_Input(char *prompt, char *input_str)
             if (pid == 0)
             {
                 // external cmd execute
-                signal(SIGINT, SIG_DFL); //MAKE ALL SIGNAL DEFAULT SO THAT IN CHILD THEY SHOULD EXECUTE AS DEF
+                signal(SIGINT, SIG_DFL); // MAKE ALL SIGNAL DEFAULT SO THAT IN CHILD THEY SHOULD EXECUTE AS DEF
                 signal(SIGTSTP, SIG_DFL);
 
                 Execute_External_cmd(input_str); // Create a Child Process and execute the cmd there
                 // this will not affect the main process execution
 
-                exit(0);   //Very Very imp bc, chk point
-                
+                exit(0); // Very Very imp bc, chk point
             }
             else if (pid > 0)
             {
                 // Parent Process
-               waitpid(pid, &status, 0);
-               
-                //wait(NULL);
+                waitpid(pid, &status, WUNTRACED);
+
+                // wait(NULL);
                 pid = 0;
             }
         }
@@ -103,8 +102,6 @@ char *chk_Prompt_change_Input(char *user_str)
 
     return NULL;
 }
-
-
 
 void Execute_External_cmd(char *User_str)
 {
@@ -185,5 +182,21 @@ void Execute_Internal_cmd(char *user_ip)
     {
         exit(0);
     }
-}
+    else if (strstr(user_ip, "jobs"))
+    {
+        PrintList(Head);
+    }
+    else if (strstr(user_ip, "fg"))
+    {
+        if (Head != NULL)
+        {
+            kill(Head->pid, SIGCONT);
 
+            waitpid(Head ->pid, NULL, 0);
+
+            struct node *temp = Head;
+            Head = Head->next;
+            free(temp);
+        }
+    }
+}
