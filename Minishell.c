@@ -2,9 +2,11 @@
 
 char *External_cmds[155]; // After extracting external cmd from file will put into this array
 
-char *internal_cmd[] = {"echo", "cd", "pwd", "exit", NULL};
+char *internal_cmd[] = {"echo", "cd", "pwd", "exit", "jobs", "fg", "bg", NULL};
 
 // Internal Cmd will be kept into this array
+
+
 
 extern char User_Input[100];
 extern char prompt[];
@@ -31,6 +33,7 @@ void Scan_Input(char *prompt, char *input_str)
 
         scanf("%[^\n]", User_Input);
         getchar();
+        fflush(stdout);
         // fgets(User_Input, 100, stdin);
 
         if ((temp = chk_Prompt_change_Input(User_Input)) != NULL)
@@ -63,7 +66,7 @@ void Scan_Input(char *prompt, char *input_str)
                 Execute_External_cmd(input_str); // Create a Child Process and execute the cmd there
                 // this will not affect the main process execution
 
-                exit(0); // Very Very imp bc, chk point
+                exit(0); 
             }
             else if (pid > 0)
             {
@@ -190,13 +193,20 @@ void Execute_Internal_cmd(char *user_ip)
     {
         if (Head != NULL)
         {
-            kill(Head->pid, SIGCONT);
+            int ret; int w;
+            
+           ret = kill(Head->pid, SIGCONT);
 
-            waitpid(Head ->pid, NULL, 0);
+           printf("Continueing Process PID %d kill returned %d\n", Head -> pid, ret);
+
+           w = waitpid(Head ->pid, NULL, WUNTRACED);
+           printf("Wait return %d\n", w);
 
             struct node *temp = Head;
             Head = Head->next;
             free(temp);
         }
+
+        signal(SIGCHLD, Signal_Handling);
     }
 }

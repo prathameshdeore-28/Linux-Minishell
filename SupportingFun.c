@@ -4,6 +4,8 @@ extern char *External_cmds[]; // After extracting external cmd from file will pu
 
 extern char *internal_cmd[] ;
 
+
+
 // Internal Cmd will be kept into this array
 
 extern char User_Input[100];
@@ -39,6 +41,10 @@ void Signal_Handling(int signum)
             printf("\n%s_$", prompt);
             fflush(stdout);
         }
+    }
+    else if(signum ==  SIGCHLD)
+    {
+        waitpid(-1, NULL, WNOHANG);
     }
     
 }
@@ -150,6 +156,7 @@ void N_PIPE(char *argv[], int *cmdPos, int instructions)
 
         if (ret > 0)
         {
+           
             // Parent Execution
             if (i != instructions - 1)
             {
