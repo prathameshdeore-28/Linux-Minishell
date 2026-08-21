@@ -147,4 +147,5 @@ zforce
 zgrep
 zless
 zmore
+wc
 znew

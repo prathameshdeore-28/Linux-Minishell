@@ -57,3 +57,5 @@ void Signal_Handling(int signum);
 void insert_first(struct node**);
 
 void PrintList(struct node*);
+
+void User_Input_Refinement_Validations(char* User_Input);

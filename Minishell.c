@@ -28,13 +28,15 @@ void Scan_Input(char *prompt, char *input_str)
     while (1)
     {
 
-        printf("%s_$ ", prompt);
+        printf(ANSI_COLOR_MAGENTA "%s_$ "ANSI_COLOR_RESET, prompt);
         // fflush(stdout);
 
         scanf("%[^\n]", User_Input);
         getchar();
         fflush(stdout);
         // fgets(User_Input, 100, stdin);
+
+        User_Input_Refinement_Validations(User_Input);
 
         if ((temp = chk_Prompt_change_Input(User_Input)) != NULL)
         {
@@ -49,7 +51,7 @@ void Scan_Input(char *prompt, char *input_str)
 
         if (cmd_type == BUILTIN_CMD)
         {
-            printf("Shell Builtin cmd\n");
+            
             Execute_Internal_cmd(User_Input);
             // printf("Bultin\n");
         }
@@ -79,10 +81,10 @@ void Scan_Input(char *prompt, char *input_str)
         }
         else
         {
-            printf("cmd not found\n");
+            printf(ANSI_COLOR_RED "cmd not found\n" ANSI_COLOR_RESET);
         }
 
-        printf("Reached Here Testpoint 1\n");
+       // printf("Reached Here Testpoint 1\n");
 
         memset(User_Input, 0, 100);
     }
@@ -150,6 +152,8 @@ void Execute_External_cmd(char *User_str)
     cmds[index++] = temp;
     cmds[index] = NULL;
 
+    
+
     if (instruction_cnt > 1)
     {
         // NPIPE LOGIC
@@ -159,6 +163,8 @@ void Execute_External_cmd(char *User_str)
     {
         execvp(cmds[0], cmds);
     }
+
+    
 }
 
 void Execute_Internal_cmd(char *user_ip)
@@ -169,7 +175,7 @@ void Execute_Internal_cmd(char *user_ip)
         if (strlen(user_ip) == 3 || (strlen(user_ip) > 3 && user_ip[3] == ' '))
         {
             char *PathName = getcwd(NULL, 0);
-            printf("%s\n", PathName);
+            printf(ANSI_COLOR_CYAN"%s\n" ANSI_COLOR_RESET, PathName);
         }
     }
     else if (strlen(user_ip) > 3 && strncmp(user_ip, "cd ", 3) == 0)
@@ -197,16 +203,43 @@ void Execute_Internal_cmd(char *user_ip)
             
            ret = kill(Head->pid, SIGCONT);
 
-           printf("Continueing Process PID %d kill returned %d\n", Head -> pid, ret);
+           printf(ANSI_COLOR_YELLOW"Continueing Process PID %d kill returned %d\n" ANSI_COLOR_RESET, Head -> pid, ret);
 
            w = waitpid(Head ->pid, NULL, WUNTRACED);
-           printf("Wait return %d\n", w);
+           //printf("Wait return %d\n", w);
 
             struct node *temp = Head;
             Head = Head->next;
             free(temp);
         }
 
-        signal(SIGCHLD, Signal_Handling);
+        
     }
+    else if(strstr(user_ip, "bg"))
+    {
+         if (Head != NULL)
+        {
+            int ret; int w;
+            
+           ret = kill(Head->pid, SIGCONT);
+
+           printf(ANSI_COLOR_YELLOW "In BackGround Continueing Process PID %d kill returned %d\n" ANSI_COLOR_RESET, Head -> pid, ret);
+
+          
+
+            struct node *temp = Head;
+            Head = Head->next;
+            free(temp);
+
+             signal(SIGCHLD, Signal_Handling);
+        }
+    }
+    else if(!strcmp(user_ip, "echo $$"))
+    printf(ANSI_COLOR_CYAN"Process ID %d\n"ANSI_COLOR_RESET, getpid());
+
+    else if(!strcmp(user_ip, "echo $"))
+    printf(ANSI_COLOR_CYAN"Process Status %d\n"ANSI_COLOR_RESET, WEXITSTATUS(status));
+
+    else if(!strcmp(user_ip, "echo $shell"))
+    printf(ANSI_COLOR_CYAN"%s\n"ANSI_COLOR_RESET, getenv("SHELL"));
 }

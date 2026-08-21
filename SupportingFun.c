@@ -2,9 +2,7 @@
 
 extern char *External_cmds[]; // After extracting external cmd from file will put into this array
 
-extern char *internal_cmd[] ;
-
-
+extern char *internal_cmd[];
 
 // Internal Cmd will be kept into this array
 
@@ -12,41 +10,38 @@ extern char User_Input[100];
 extern char prompt[];
 extern char *Argv_Userinput[50];
 
-extern struct node* Head;
+extern struct node *Head;
 
 extern int pid;
 
 void Signal_Handling(int signum)
 {
-    if(signum == SIGINT)
+    if (signum == SIGINT)
     {
-        if(pid == 0)
+        if (pid == 0)
         {
-           
-            printf("\n%s_$", prompt);
+
+            printf(ANSI_COLOR_MAGENTA "\n%s_$ " ANSI_COLOR_RESET, prompt);
             fflush(stdout);
-           
         }
-       
     }
-    else if(signum == SIGTSTP)
+    else if (signum == SIGTSTP)
     {
-        if(pid > 0)
+        if (pid > 0)
         {
-           // printf("cmd :- %s\n", User_Input);
+            // printf("cmd :- %s\n", User_Input);
             insert_first(&Head);
         }
         else
         {
-            printf("\n%s_$", prompt);
+            printf(ANSI_COLOR_MAGENTA "\n%s_$ " ANSI_COLOR_RESET, prompt);
             fflush(stdout);
         }
     }
-    else if(signum ==  SIGCHLD)
+    else if (signum == SIGCHLD)
     {
         waitpid(-1, NULL, WNOHANG);
     }
-    
 }
 
 void Extract_External_cmd()
@@ -116,7 +111,7 @@ char *Get_cmd(char *input_str)
 int ChkCmdType(char *cmd)
 {
 
-    for (int i = 0; i < 149; i++)
+    for (int i = 0; i < 150; i++)
     {
         if (strcmp(cmd, External_cmds[i]) == 0)
         {
@@ -140,6 +135,7 @@ int ChkCmdType(char *cmd)
 
 void N_PIPE(char *argv[], int *cmdPos, int instructions)
 {
+
     int track_cmd = 0;
     int fd[2];
     int ret;
@@ -156,7 +152,7 @@ void N_PIPE(char *argv[], int *cmdPos, int instructions)
 
         if (ret > 0)
         {
-           
+
             // Parent Execution
             if (i != instructions - 1)
             {
@@ -167,7 +163,7 @@ void N_PIPE(char *argv[], int *cmdPos, int instructions)
                 close(fd[0]);
             }
 
-             //wait(NULL);
+            // wait(NULL);
         }
         else if (ret == 0)
         {
@@ -184,8 +180,8 @@ void N_PIPE(char *argv[], int *cmdPos, int instructions)
         }
     }
 
-    for(int i = 0; i < instructions; i++)
-    wait(NULL);
+    for (int i = 0; i < instructions; i++)
+        wait(NULL);
 
     close(0);
     close(1);
@@ -195,43 +191,102 @@ void N_PIPE(char *argv[], int *cmdPos, int instructions)
 
 void Start_shell()
 {
-    printf("************************************************************************\n");
-    printf("\n\n Linux cmd Minishell \n\n");
-    printf("************************************************************************\n");
-
+    printf(ANSI_COLOR_BLUE"--------------------------------------------------------------------------------------\n\n");
+    printf(ANSI_COLOR_CYAN "\t\t\tPresenting Minishell\n" ANSI_COLOR_RESET);
+    printf(ANSI_COLOR_CYAN "\t\t\tMinimal Linux Shell\n" ANSI_COLOR_RESET);
+    printf(ANSI_COLOR_CYAN "\t\t\tProject Developed by Prathamesh Deore\n\t\t\tBatchID :- 25044_003\n\n" ANSI_COLOR_RESET);
+    printf(ANSI_COLOR_BLUE"--------------------------------------------------------------------------------------\n"ANSI_COLOR_RESET);
 }
 
-void insert_first(struct node** Head)
+void insert_first(struct node **Head)
 {
-   if( (*Head) == NULL)
-   {
-       struct node* newNode = (struct node*) malloc (sizeof(struct node));
-       newNode ->next = NULL;
-       newNode -> pid = pid;
-       strcpy(newNode -> cmd, User_Input);
-
-       (*Head) = newNode; 
-   }
-   else if(*Head != NULL)
-   {
-       struct node* newNode = (struct node*) malloc (sizeof(struct node));
-       newNode ->next = NULL;
-       newNode -> pid = pid;
-       strcpy(newNode -> cmd, User_Input);
-
-       newNode -> next = *Head;
-       *Head = newNode;
-   }
-
-   //PrintList(*Head);
-}
-
-void PrintList(struct node* Head)
-{
-    while(Head != NULL)
+    if ((*Head) == NULL)
     {
-        printf("%s  => %d\n", Head -> cmd, Head -> pid);
-        Head = Head -> next;
+        struct node *newNode = (struct node *)malloc(sizeof(struct node));
+        newNode->next = NULL;
+        newNode->pid = pid;
+        strcpy(newNode->cmd, User_Input);
+
+        (*Head) = newNode;
+    }
+    else if (*Head != NULL)
+    {
+        struct node *newNode = (struct node *)malloc(sizeof(struct node));
+        newNode->next = NULL;
+        newNode->pid = pid;
+        strcpy(newNode->cmd, User_Input);
+
+        newNode->next = *Head;
+        *Head = newNode;
+    }
+
+    // PrintList(*Head);
+}
+
+void PrintList(struct node *Head)
+{
+    printf("\n");
+    while (Head != NULL)
+    {
+        printf(ANSI_COLOR_CYAN "stopped Process\t%s\t\tProcess ID %d\n" ANSI_COLOR_RESET, Head->cmd, Head->pid);
+        Head = Head->next;
     }
 }
 
+void User_Input_Refinement_Validations(char *User_ip)
+{
+    char temp[strlen(User_ip) + 10];
+
+    // Removing Initial Space
+    int i = 0;
+    int k = 0;
+    char Pipe_flg = 0;
+
+    while (User_ip[i] != '\0' && User_ip[i] == ' ')
+        i++;
+
+    // Refining input such that it will contain only one space inbetween two cmds
+
+    while (User_ip[i] != '\0')
+    {
+        if (User_ip[i] != ' ' && User_ip[i] != '|')
+        {
+            if (Pipe_flg)
+            {
+                Pipe_flg = 0;
+                temp[k++] = ' ';
+            }
+
+            temp[k++] = User_ip[i++];
+        }
+        else if (User_ip[i] == ' ')
+        {
+            if (Pipe_flg)
+                Pipe_flg = 0;
+
+            temp[k++] = ' ';
+
+            while (User_ip[i] != '\0' && User_ip[i] == ' ')
+                i++;
+        }
+        else if (User_ip[i] == '|')
+        {
+            if (k != 0 && temp[k - 1] == ' ')
+                temp[k++] = '|';
+
+            else if (k != 0 && temp[k - 1] != ' ')
+            {
+                temp[k++] = ' ';
+                temp[k++] = '|';
+            }
+
+            i++;
+            Pipe_flg = 1;
+        }
+    }
+
+    temp[k] = '\0';
+    strcpy(User_ip, temp);
+
+    // printf("After Refining User Input is :-  %s\n", temp);
+}
